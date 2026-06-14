@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>環境設定完全マニュアル</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f9f9f9;
+            --text-color: #333;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --link-color: #0366d6;
+            --border-color: #e1e4e8;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0d1117;
+                --text-color: #c9d1d9;
+                --code-bg: #161b22;
+                --code-text: #c9d1d9;
+                --link-color: #58a6ff;
+                --border-color: #30363d;
+            }
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        h1, h2, h3 { border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
+        a { color: var(--link-color); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        pre { background-color: var(--code-bg); color: var(--code-text); padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 85%; }
+        p code { background-color: rgba(175,184,193,0.2); padding: 0.2em 0.4em; border-radius: 6px; color: var(--text-color); }
+        blockquote { padding: 0 1em; color: #8b949e; border-left: 0.25em solid #30363d; margin: 0; }
+        .infographic { width: 100%; max-width: 600px; margin: 2rem auto; display: block; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div id="content"></div>
+    <script>
+        // バッククォートのエスケープを回避するため、textareaに保持するか、JSONで渡す
+        const markdown = `# Project_Note 開発環境・GitHub同期・Antigravity・Obsidian 完全手順書
+
+対象：MacBook Air / Windows PC / GitHub / Antigravity / Obsidian  
+対象プロジェクト：\`Project_Note\`
+
+---
+
+## 📝 この手順書の読み方（コードの扱い方）
+
+この手順書には「黒い背景のコードブロック」がいくつか出てきます。
+これらは、目的に合わせて**「ターミナルで実行するコマンド」**と、**「ファイルに貼り付けるテキスト」**の2種類に分かれます。コードを選択してコピーし、それぞれ適切なツールに貼り付けて使ってください。
+
+### 1. ターミナルで実行する「コマンド」
+\`bash\` や \`powershell\` と書かれているブロックは、コンピュータに指示を出すための「コマンド（命令）」です。
+
+<svg class="infographic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="100%" height="auto">
+  <rect width="600" height="250" rx="12" fill="#282c34"/>
+  <circle cx="30" cy="30" r="8" fill="#ff5f56"/>
+  <circle cx="55" cy="30" r="8" fill="#ffbd2e"/>
+  <circle cx="80" cy="30" r="8" fill="#27c93f"/>
+  <text x="30" y="80" fill="#abb2bf" font-family="monospace" font-size="18">ターミナル (Mac) / PowerShell (Windows)</text>
+  <rect x="30" y="100" width="540" height="60" rx="6" fill="#1e2227"/>
+  <text x="45" y="135" fill="#98c379" font-family="monospace" font-size="16">$ git clone https://github.com/...</text>
+  <path d="M480 130 L520 130 L510 120 M520 130 L510 140" stroke="#e06c75" stroke-width="4" fill="none"/>
+  <text x="400" y="185" fill="#e06c75" font-family="sans-serif" font-size="16" font-weight="bold">Enterキーで実行！</text>
+  <text x="30" y="220" fill="#61afef" font-family="sans-serif" font-size="16" font-weight="bold">💡 手順：</text>
+  <text x="100" y="220" fill="#abb2bf" font-family="sans-serif" font-size="16">アプリを開く → コードを貼り付ける → Enterキーを押す</text>
+</svg>
+
+### 2. ファイルに貼り付ける「テキスト」
+\`gitignore\` や \`md\`、\`json\` と書かれているブロックは、ファイルの中に直接書き込むための「テキスト」です。
+
+<svg class="infographic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="100%" height="auto">
+  <rect width="600" height="250" rx="12" fill="#fafafa" stroke="#e1e4e8" stroke-width="2"/>
+  <rect x="0" y="0" width="600" height="50" fill="#f1f3f4" rx="12"/>
+  <rect x="0" y="40" width="600" height="10" fill="#f1f3f4"/>
+  <text x="20" y="32" fill="#333" font-family="sans-serif" font-size="16" font-weight="bold">📄 テキストエディット (Mac) / メモ帳 (Windows)</text>
+  <rect x="20" y="70" width="560" height="120" rx="6" fill="#fff" stroke="#d2d3d7" stroke-dasharray="4"/>
+  <text x="40" y="100" fill="#666" font-family="monospace" font-size="14"># AGENTS.md</text>
+  <text x="40" y="125" fill="#666" font-family="monospace" font-size="14">- 変更前に、何を変更するかを簡単に説明してください。</text>
+  <text x="40" y="150" fill="#666" font-family="monospace" font-size="14">- 大きな変更は、小さなステップに分けてください。</text>
+  <rect x="250" y="110" width="200" height="40" rx="20" fill="#4285f4"/>
+  <text x="350" y="136" fill="#fff" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">ここにペースト（貼り付け）</text>
+  <text x="20" y="220" fill="#ea4335" font-family="sans-serif" font-size="16" font-weight="bold">💡 手順：</text>
+  <text x="100" y="220" fill="#555" font-family="sans-serif" font-size="16">指定のファイルを開く → 貼り付ける → 上書き保存する</text>
+</svg>
+
+---
+
+## 0. この手順書で実現すること
+
+この手順書では、Google Drive上で直接開発していた \`Project_Note\` を、GitHub中心の安全な同期環境へ移行し、Mac・Windows・Antigravity・Obsidianをまとめて使える状態にします。
+
+最終形は以下です。
+
+\`\`\`text
+MacBook Air
+└── /Users/username/Developer/Project_Note
+
+Windows PC
+└── C:\Developer\Project_Note
+
+GitHub
+└── private repository
+    └── Project_Note または my-project
+
+Obsidian
+└── Project_Note をVaultとして開く
+    └── 01_MEMO のMarkdownを編集
+
+Antigravity / Codex
+└── Project_Note 全体を開く
+    └── AGENTS.md のルールに従う
+\`\`\`
+
+日常運用はシンプルです。
+
+\`\`\`text
+作業開始：Project_Noteを開く
+作業終了：Project_Noteを保存
+\`\`\`
+
+---
+
+## 1. なぜGoogle Drive上で直接開発しないのか
+
+Google Driveはファイル変更をリアルタイム同期します。
+
+開発環境では、以下のような小さいファイル・一時ファイルが大量に作られます。
+
+\`\`\`text
+node_modules/
+.git/
+.cache/
+dist/
+build/
+一時ファイル
+ログファイル
+AIエージェントのキャッシュ
+Obsidian設定ファイル
+\`\`\`
+
+これらをGoogle Driveが同期しようとすると、同期が終わらない、エラーが大量に出る、ファイルサイズが小さすぎるなどの問題が起きます。
+
+今後は次の方針にします。
+
+\`\`\`text
+開発フォルダ本体：Google Driveの外
+同期・バックアップ：GitHub
+メモ編集：Obsidian
+iPhone確認：まずはGitHubアプリ、後日Obsidian Sync
+\`\`\`
+
+---
+
+## 2. 基本フォルダ構成
+
+Mac側：
+
+\`\`\`text
+/Users/username/Developer/Project_Note
+\`\`\`
+
+Windows側：
+
+\`\`\`text
+C:\Developer\Project_Note
+\`\`\`
+
+GitHub側：
+
+\`\`\`text
+https://github.com/your-github-name/my-project.git
+\`\`\`
+
+または、リポジトリ名を変更した場合：
+
+\`\`\`text
+https://github.com/your-github-name/Project_Note.git
+\`\`\`
+
+ローカルフォルダ名が \`Project_Note\`、GitHubリポジトリ名が \`my-project\` でも動作上は問題ありません。
+
+---
+
+# Part 1：Mac側の初期セットアップ
+
+## 3. Macに開発用フォルダを作る
+
+\`\`\`bash
+mkdir -p /Users/username/Developer
+\`\`\`
+
+---
+
+## 4. Google DriveからProject_Noteをコピーする
+
+いきなり移動せず、まずコピーします。
+
+例：
+
+\`\`\`bash
+rsync -avh --progress "/path/to/backup/Project_Note/" "/Users/username/Developer/Project_Note/"
+\`\`\`
+
+コピー元の最後には \`/\` を付けます。
+
+\`\`\`text
+Project_Note/
+\`\`\`
+
+これでフォルダ本体ではなく、中身をコピーできます。
+
+### つまずきポイント：rsyncで No such file or directory
+
+以下のようなエラーが出る場合があります。
+
+\`\`\`text
+(l)stat: No such file or directory
+receiver has empty file list
+sender has empty file list
+\`\`\`
+
+原因は、コピー元パスが存在しないことです。FinderでGoogle Drive内の対象フォルダを右クリックし、「情報を見る」から実際の場所を確認してください。
+
+---
+
+## 5. コピー確認
+
+\`\`\`bash
+ls "/Users/username/Developer/Project_Note"
+\`\`\`
+
+---
+
+## 6. Gitが使えるか確認
+
+\`\`\`bash
+git --version
+\`\`\`
+
+表示されない場合：
+
+\`\`\`bash
+xcode-select --install
+\`\`\`
+
+---
+
+## 7. Gitの名前とメールを設定
+
+メールを公開したくない場合はGitHubのnoreplyメールを使います。
+
+GitHubで確認：
+
+\`\`\`text
+GitHub
+↓
+右上アイコン
+↓
+Settings
+↓
+Emails
+↓
+Keep my email addresses private
+\`\`\`
+
+表示される以下の形式のメールを使います。
+
+\`\`\`text
+数字+ユーザー名@users.noreply.github.com
+\`\`\`
+
+Macで設定：
+
+\`\`\`bash
+git config --global user.name "username"
+git config --global user.email "GitHubで表示されているnoreplyメール"
+\`\`\`
+
+確認：
+
+\`\`\`bash
+git config --global user.name
+git config --global user.email
+\`\`\`
+
+---
+
+# Part 2：GitHubと接続する
+<div class="infographic" style="padding: 15px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <!-- Local -->
+    <rect x="20" y="10" width="100" height="60" rx="8" fill="#fff" stroke="#c9d1d9" stroke-width="2"/>
+    <text x="70" y="45" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">Mac (ローカル)</text>
+    <!-- Arrow -->
+    <path d="M130 40 L220 40" stroke="#0969da" stroke-width="4" stroke-dasharray="6,4"/>
+    <polygon points="215,30 235,40 215,50" fill="#0969da"/>
+    <!-- Terminal Tool -->
+    <rect x="155" y="15" width="40" height="30" rx="4" fill="#24292f"/>
+    <text x="175" y="35" fill="#fff" font-family="monospace" font-size="12" text-anchor="middle">>_</text>
+    <!-- GitHub -->
+    <rect x="245" y="10" width="100" height="60" rx="8" fill="#24292f"/>
+    <text x="295" y="45" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">GitHub</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #57606a;">
+    <b>📌 何をする？</b> ターミナルを使って、作成したフォルダとGitHub（クラウド）を連携させます。
+  </p>
+</div>
+
+## 8. Git初期化
+
+すでに \`.git\` がある場合は不要です。
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git init
+\`\`\`
+
+---
+
+## 9. GitHubでprivate repositoryを作る
+
+GitHubで新規リポジトリを作ります。
+
+\`\`\`text
+Repository name：Project_Note または my-project
+Visibility：Private
+README：追加しない
+.gitignore：追加しない
+License：なし
+\`\`\`
+
+---
+
+## 10. ローカルとGitHubを接続する
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git branch -M main
+git remote add origin https://github.com/your-github-name/my-project.git
+git push -u origin main
+\`\`\`
+
+すでにoriginがある場合：
+
+\`\`\`bash
+git remote -v
+\`\`\`
+
+URLを変更する場合：
+
+\`\`\`bash
+git remote set-url origin https://github.com/your-github-name/Project_Note.git
+\`\`\`
+
+---
+
+## 11. GitHub CLIで認証する
+
+Mac：
+
+\`\`\`bash
+brew install gh
+gh auth login
+\`\`\`
+
+選択肢：
+
+\`\`\`text
+GitHub.com
+HTTPS
+Login with a web browser
+Authenticate Git with your GitHub credentials? → Y
+\`\`\`
+
+one-time codeが表示されたら、Enterでブラウザを開き、コードを入力します。
+
+---
+
+## 12. よくあるGitHub認証エラー
+
+### GH007：private email address
+
+表示例：
+
+\`\`\`text
+GH007: Your push would publish a private email address.
+\`\`\`
+
+原因：
+
+\`\`\`text
+commitに公開したくないメールアドレスが含まれている
+\`\`\`
+
+対処：
+
+\`\`\`bash
+git config --global user.name "username"
+git config --global user.email "GitHubで表示されているnoreplyメール"
+\`\`\`
+
+未pushの直近5commitを書き換える例：
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git rebase -i HEAD~5
+\`\`\`
+
+開いた画面で \`pick\` を \`edit\` に変更します。止まるたびに：
+
+\`\`\`bash
+git commit --amend --reset-author --no-edit
+git rebase --continue
+\`\`\`
+
+最後に：
+
+\`\`\`bash
+git push
+\`\`\`
+
+### non-fast-forward
+
+表示例：
+
+\`\`\`text
+! [rejected] main -> main (non-fast-forward)
+\`\`\`
+
+対処：
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git pull --rebase origin main
+git push
+\`\`\`
+
+---
+
+# Part 3：.gitignore設定
+<div class="infographic" style="padding: 15px; background: #fff8c5; border: 1px solid #d4a72c; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <rect x="20" y="10" width="120" height="60" rx="8" fill="#fff" stroke="#d4a72c" stroke-width="2"/>
+    <text x="80" y="45" fill="#9a6700" font-family="monospace" font-weight="bold" text-anchor="middle">.gitignore</text>
+    <path d="M150 40 L230 40" stroke="#d4a72c" stroke-width="4"/>
+    <polygon points="225,30 245,40 225,50" fill="#d4a72c"/>
+    <rect x="255" y="10" width="220" height="60" rx="8" fill="#fff" stroke="#e1e4e8" stroke-width="2"/>
+    <text x="365" y="35" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">クラウドに上げないファイルを</text>
+    <text x="365" y="55" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">ブロック（除外）する</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #9a6700;">
+    <b>📌 何をする？</b> エディタで除外リスト（.gitignore）を作り、一時ファイルがGitHubへ流出するのを防ぎます。
+  </p>
+</div>
+
+## 13. .gitignoreの役割
+
+\`.gitignore\` は、GitHubに上げたくないファイルやフォルダを指定するファイルです。
+
+Macで設定してGitHubに保存すれば、Windows側にも反映されます。MacとWindowsで別々に作る必要はありません。
+
+場所：
+
+\`\`\`text
+/Users/username/Developer/Project_Note/.gitignore
+\`\`\`
+
+---
+
+## 14. .gitignoreを作成・編集
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+touch .gitignore
+open -e .gitignore
+\`\`\`
+
+以下を貼り付けます。
+
+\`\`\`gitignore
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Secrets / private files
+# =========================
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# =========================
+# Dependencies and build outputs
+# =========================
+node_modules/
+dist/
+build/
+.cache/
+.next/
+.turbo/
+coverage/
+
+# =========================
+# Python
+# =========================
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# =========================
+# Obsidian local settings
+# =========================
+.obsidian/
+.trash/
+
+# Obsidian local backup folders
+.obsidian_backup*/
+.obsidian_backup_mac/
+.obsidian_empty_*/
+
+# =========================
+# Logs and temporary files
+# =========================
+*.log
+tmp/
+temp/
+*.tmp
+
+# =========================
+# IDE local settings
+# =========================
+.vscode/*
+!.vscode/settings.json
+
+# =========================
+# Attachments folder
+# =========================
+# 09_ATTACHMENTS is allowed.
+# Keep this folder in Git with .gitkeep if needed.
+\`\`\`
+
+保存後：
+
+\`\`\`bash
+git add .gitignore
+git commit -m "Update gitignore"
+git push
+\`\`\`
+
+確認：
+
+\`\`\`bash
+git status
+\`\`\`
+
+理想：
+
+\`\`\`text
+nothing to commit, working tree clean
+\`\`\`
+
+### つまずきポイント：追記がコメント行にくっついた
+
+こうなると無効です。
+
+\`\`\`gitignore
+# Keep this folder in Git with .gitkeep if needed..obsidian_backup*/
+\`\`\`
+
+正しくは2行に分けます。
+
+\`\`\`gitignore
+# Keep this folder in Git with .gitkeep if needed.
+.obsidian_backup*/
+.obsidian_backup_mac/
+\`\`\`
+
+確認：
+
+\`\`\`bash
+grep obsidian_backup .gitignore
+\`\`\`
+
+---
+
+## 15. すでにGit管理されているファイルは.gitignoreだけでは外れない
+
+\`.gitignore\` は、これから追加されるファイルを無視します。すでに管理されているファイルは、別途外す必要があります。
+
+例：\`.obsidian\` をGit管理から外す
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git rm -r --cached .obsidian
+git add .gitignore
+git commit -m "Stop tracking Obsidian local settings"
+git push
+\`\`\`
+
+これはローカルの \`.obsidian\` を削除する操作ではありません。GitHub管理から外すだけです。
+
+---
+
+# Part 4：AGENTS.md設定
+<div class="infographic" style="padding: 15px; background: #e8f0fe; border: 1px solid #4285f4; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <rect x="20" y="10" width="120" height="60" rx="8" fill="#fff" stroke="#4285f4" stroke-width="2"/>
+    <text x="80" y="45" fill="#1a73e8" font-family="monospace" font-weight="bold" text-anchor="middle">AGENTS.md</text>
+    <path d="M150 40 L230 40" stroke="#4285f4" stroke-width="4"/>
+    <polygon points="225,30 245,40 225,50" fill="#4285f4"/>
+    <rect x="255" y="10" width="220" height="60" rx="8" fill="#1a73e8"/>
+    <text x="365" y="35" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">AIエージェントへの</text>
+    <text x="365" y="55" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">「絶対ルール」を指示</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #1a73e8;">
+    <b>📌 何をする？</b> エディタでAI専用の指示書を作成し、AIが勝手なファイル変更をしないよう制御します。
+  </p>
+</div>
+
+## 16. AGENTS.mdの役割
+
+\`AGENTS.md\` は、AntigravityやCodexなどのAIエージェントに対する作業ルールです。
+
+場所：
+
+\`\`\`text
+/Users/username/Developer/Project_Note/AGENTS.md
+\`\`\`
+
+AGENTS.mdはCodexでも有効ですが、物理的にファイル作成を禁止する壁ではありません。  
+実際の除外は \`.gitignore\` と組み合わせます。
+
+---
+
+## 17. AGENTS.mdを作る
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+touch AGENTS.md
+open -e AGENTS.md
+\`\`\`
+
+以下を貼り付けます。
+
+\`\`\`md
+# AGENTS.md
+
+このファイルは、Antigravity / Codex / AIエージェントに対して、このプロジェクトでの作業ルールを伝えるためのファイルです。
+
+## 基本ルール
+
+- 変更前に、何を変更するかを簡単に説明してください。
+- 大きな変更は、小さなステップに分けてください。
+- 既存のフォルダ構成を勝手に大きく変更しないでください。
+- \`.env\`、APIキー、パスワード、秘密鍵などの機密情報は作成・編集・表示しないでください。
+- \`node_modules/\`、\`.git/\`、\`.obsidian/\`、\`.cache/\`、\`dist/\`、\`build/\` は、明示的な指示がない限り編集しないでください。
+
+## ファイル作成・成果物保存ルール
+
+- 新しいファイルを作成する前に、どのフォルダに何を作るかを説明してください。
+- ユーザーの明示指示がない限り、プロジェクト直下に新規ファイルを乱立させないでください。
+- 作業メモ、調査結果、マニュアル、レポート類は \`08_MANUAL/\` またはユーザーが指定したフォルダに保存してください。
+- Obsidian用メモは \`01_MEMO/\` に \`.md\` ファイルとしてのみ作成してください。
+- \`01_MEMO/\` 内に \`.md\` 以外のファイルを作成しないでください。
+- 添付ファイル、画像、PDFなどは \`09_ATTACHMENTS/\` に保存してください。
+- 一時ファイル、ログ、検証用ファイル、生成物は、可能な限りGit管理対象外の一時領域に置いてください。
+- 大きな成果物や自動生成ファイルを作った場合は、最後にどのファイルを作成・変更したか一覧で報告してください。
+
+## 01_MEMO フォルダの扱い
+
+- \`01_MEMO/\` はObsidian用のMarkdownメモ置き場です。
+- \`01_MEMO/\` 内に作成してよいファイルは原則 \`.md\` のみです。
+- 画像、PDF、JSON、Canvas、ログ、一時ファイル、設定ファイルは \`01_MEMO/\` 内に作成しないでください。
+- 添付ファイルが必要な場合は \`09_ATTACHMENTS/\` に保存してください。
+- Canvasファイルが必要な場合は \`10_OBSIDIAN_CANVAS/\` に保存してください。
+- Obsidian設定は \`.obsidian/\` に置き、\`01_MEMO/\` 内には置かないでください。
+- Antigravityで \`01_MEMO/\` を参照してもよいですが、ユーザーの明示指示がない限り編集しないでください。
+
+## Git / GitHub 運用
+
+- 作業開始前は \`git pull\` で最新状態を取得してください。
+- 作業終了時は変更内容を確認してからcommitしてください。
+- \`node_modules/\`、\`.cache/\`、\`dist/\`、\`build/\`、\`.env\` はGit管理に含めないでください。
+
+## 推奨フォルダ
+
+- Markdownメモ：\`01_MEMO/\`
+- 添付ファイル：\`09_ATTACHMENTS/\`
+- Obsidian Canvas：\`10_OBSIDIAN_CANVAS/\`
+- マニュアル：\`08_MANUAL/\`
+\`\`\`
+
+反映：
+
+\`\`\`bash
+git add AGENTS.md
+git commit -m "Add AGENTS instructions"
+git push
+\`\`\`
+
+---
+
+# Part 5：Macのショートカット作成
+<div class="infographic" style="padding: 15px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <!-- Click -->
+    <circle cx="50" cy="40" r="20" fill="#0969da" opacity="0.2"/>
+    <circle cx="50" cy="40" r="10" fill="#0969da"/>
+    <text x="120" y="45" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">ダブルクリック</text>
+    <path d="M180 40 L250 40" stroke="#24292f" stroke-width="4"/>
+    <polygon points="245,30 265,40 245,50" fill="#24292f"/>
+    <!-- Action -->
+    <rect x="280" y="10" width="180" height="60" rx="8" fill="#2ea043"/>
+    <text x="370" y="35" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">最新状態の取得 ＆</text>
+    <text x="370" y="55" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">エディタ自動起動！</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #57606a;">
+    <b>📌 何をする？</b> ターミナルを使い、ワンクリックで「作業開始」と「作業終了（保存）」ができる魔法のボタン（スクリプト）を作ります。
+  </p>
+</div>
+
+## 18. 「Project_Noteを開く.command」を作る
+
+\`\`\`bash
+cat > "\$HOME/Desktop/Project_Noteを開く.command" <<'EOF'
+#!/bin/zsh
+
+PROJECT_DIR="/Users/username/Developer/Project_Note"
+
+echo "Opening Project_Note..."
+cd "\$PROJECT_DIR" || {
+  echo "Project folder not found."
+  echo "Expected: \$PROJECT_DIR"
+  read "?Press Enter to close..."
+  exit 1
+}
+
+echo "Pulling latest changes from GitHub..."
+git pull
+
+if [ \$? -ne 0 ]; then
+  echo "git pull failed. Please check the error above."
+  read "?Press Enter to close..."
+  exit 1
+fi
+
+echo "Opening Google Antigravity..."
+open -a "Google Antigravity" "\$PROJECT_DIR"
+
+if [ \$? -ne 0 ]; then
+  echo "Could not open Google Antigravity."
+  echo "Trying Antigravity instead..."
+  open -a "Antigravity" "\$PROJECT_DIR"
+fi
+
+echo "Done."
+read "?Press Enter to close..."
+EOF
+
+chmod +x "\$HOME/Desktop/Project_Noteを開く.command"
+\`\`\`
+
+---
+
+## 19. 「Project_Noteを保存.command」を作る
+
+\`\`\`bash
+cat > "\$HOME/Desktop/Project_Noteを保存.command" <<'EOF'
+#!/bin/zsh
+
+PROJECT_DIR="/Users/username/Developer/Project_Note"
+
+echo "===================================="
+echo "Starting Project_Note autosave..."
+echo "===================================="
+
+cd "\$PROJECT_DIR" || {
+  echo "ERROR: Project folder not found."
+  echo "Expected: \$PROJECT_DIR"
+  read "?Press Enter to close..."
+  exit 1
+}
+
+echo ""
+echo "Current folder:"
+pwd
+
+echo ""
+echo "Checking git status before add..."
+git status
+
+echo ""
+echo "Adding changes..."
+git add .
+
+if [ \$? -ne 0 ]; then
+  echo ""
+  echo "ERROR: git add failed."
+  read "?Press Enter to close..."
+  exit 1
+fi
+
+echo ""
+echo "Checking files staged for commit..."
+STAGED_CHANGES=\$(git diff --cached --name-only)
+
+if [ -n "\$STAGED_CHANGES" ]; then
+  echo "\$STAGED_CHANGES"
+
+  echo ""
+  echo "Creating commit..."
+  git commit -m "Auto update: \$(date '+%Y-%m-%d %H:%M:%S')"
+
+  if [ \$? -ne 0 ]; then
+    echo ""
+    echo "ERROR: Commit failed."
+    echo "Please check the error above."
+    read "?Press Enter to close..."
+    exit 1
+  fi
+
+  echo ""
+  echo "Pushing to GitHub..."
+  git push
+
+  if [ \$? -ne 0 ]; then
+    echo ""
+    echo "ERROR: Push failed."
+    echo "Please check the error above."
+    read "?Press Enter to close..."
+    exit 1
+  fi
+
+  echo ""
+  echo "Saved to GitHub successfully."
+else
+  echo ""
+  echo "No staged changes. Nothing to save."
+fi
+
+echo ""
+echo "Final git status:"
+git status
+
+echo ""
+read "?Press Enter to close..."
+EOF
+
+chmod +x "\$HOME/Desktop/Project_Noteを保存.command"
+\`\`\`
+
+---
+
+## 20. Macで.commandが見えない場合
+
+スタックがONだとまとめて表示されます。
+
+\`\`\`text
+デスクトップで右クリック
+↓
+スタックを使用 のチェックを外す
+\`\`\`
+
+位置がおかしい場合：
+
+\`\`\`bash
+osascript -e 'tell application "Finder" to set desktop position of alias ((POSIX file "/Users/username/Desktop/Project_Noteを保存.command") as text) to {300, 300}'
+osascript -e 'tell application "Finder" to set desktop position of alias ((POSIX file "/Users/username/Desktop/Project_Noteを開く.command") as text) to {300, 220}'
+killall Finder
+\`\`\`
+
+---
+
+# Part 6：Windowsセットアップ
+<div class="infographic" style="padding: 15px; background: #f3f0ff; border: 1px solid #8a63d2; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <rect x="20" y="10" width="100" height="60" rx="8" fill="#8a63d2"/>
+    <text x="70" y="45" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">Windows PC</text>
+    <path d="M130 40 L210 40" stroke="#8a63d2" stroke-width="4"/>
+    <polygon points="205,30 225,40 205,50" fill="#8a63d2"/>
+    <!-- PowerShell Tool -->
+    <rect x="235" y="10" width="220" height="60" rx="8" fill="#fff" stroke="#8a63d2" stroke-width="2"/>
+    <text x="345" y="35" fill="#5a32a3" font-family="sans-serif" font-weight="bold" text-anchor="middle">PowerShell を使って</text>
+    <text x="345" y="55" fill="#5a32a3" font-family="sans-serif" font-weight="bold" text-anchor="middle">環境とショートカットを構築</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #5a32a3;">
+    <b>📌 何をする？</b> Windows側でも同じ環境で作業できるように、PowerShellとメモ帳を使って同期設定とショートカットを作成します。
+  </p>
+</div>
+
+## 21. GitとGitHub CLIを入れる
+
+Git for Windowsをインストールし、PowerShellで確認します。
+
+\`\`\`powershell
+git --version
+\`\`\`
+
+GitHub CLIをインストール後：
+
+\`\`\`powershell
+gh auth login
+\`\`\`
+
+選択肢：
+
+\`\`\`text
+GitHub.com
+HTTPS
+Login with a web browser
+Authenticate Git with your GitHub credentials? → Y
+\`\`\`
+
+---
+
+## 22. WindowsのGit名・メール設定
+
+\`\`\`powershell
+git config --global user.name "username"
+git config --global user.email "GitHubで表示されているnoreplyメール"
+\`\`\`
+
+確認：
+
+\`\`\`powershell
+git config --global user.name
+git config --global user.email
+\`\`\`
+
+---
+
+## 23. WindowsにProject_Noteをclone
+
+\`\`\`powershell
+cd C:\
+mkdir Developer
+cd C:\Developer
+git clone https://github.com/your-github-name/my-project.git Project_Note
+\`\`\`
+
+リポジトリ名がProject_Noteの場合：
+
+\`\`\`powershell
+git clone https://github.com/your-github-name/Project_Note.git Project_Note
+\`\`\`
+
+---
+
+## 24. Windows版「Project_Noteを開く」スクリプト
+
+Antigravity.exeの場所を調べます。
+
+例：
+
+\`\`\`text
+C:\Users\M75q\AppData\Local\Programs\Antigravity\Antigravity.exe
+\`\`\`
+
+\`C:\Developer\open-project-poke.ps1\` を作ります。
+
+\`\`\`powershell
+cd "C:\Developer\Project_Note"
+
+git pull
+
+Start-Process "C:\Users\M75q\AppData\Local\Programs\Antigravity\Antigravity.exe" -ArgumentList "C:\Developer\Project_Note"
+
+Read-Host "Press Enter to close"
+\`\`\`
+
+---
+
+## 25. Windows版「Project_Noteを保存」スクリプト
+
+\`C:\Developer\autosave-project-poke.ps1\` を作ります。
+
+\`\`\`powershell
+Write-Host "Starting Project_Note autosave..."
+
+Set-Location "C:\Developer\Project_Note"
+
+Write-Host "Current folder:"
+Get-Location
+
+Write-Host "Checking git status..."
+git status
+
+Write-Host "Adding changes..."
+git add .
+
+\$status = git status --porcelain
+
+if (\$status) {
+    Write-Host "Changes found. Creating commit..."
+    git commit -m "Auto update: \$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+    if (\$LASTEXITCODE -ne 0) {
+        Write-Host "Commit failed. Please check the error above."
+        Read-Host "Press Enter to close"
+        exit
+    }
+
+    Write-Host "Pushing to GitHub..."
+    git push
+
+    if (\$LASTEXITCODE -ne 0) {
+        Write-Host "Push failed. Please check the error above."
+        Read-Host "Press Enter to close"
+        exit
+    }
+
+    Write-Host "Saved to GitHub successfully."
+} else {
+    Write-Host "No changes. Nothing to save."
+}
+
+Read-Host "Press Enter to close"
+\`\`\`
+
+日本語メッセージを使うと文字化けすることがあるため、英語にしています。
+
+---
+
+## 26. Windowsデスクトップにショートカットを作る
+
+### Project_Noteを開く
+
+デスクトップで右クリック：
+
+\`\`\`text
+新規作成
+↓
+ショートカット
+\`\`\`
+
+場所：
+
+\`\`\`text
+powershell.exe -ExecutionPolicy Bypass -File "C:\Developer\open-project-poke.ps1"
+\`\`\`
+
+名前：
+
+\`\`\`text
+Project_Noteを開く
+\`\`\`
+
+### Project_Noteを保存
+
+場所：
+
+\`\`\`text
+powershell.exe -ExecutionPolicy Bypass -File "C:\Developer\autosave-project-poke.ps1"
+\`\`\`
+
+名前：
+
+\`\`\`text
+Project_Noteを保存
+\`\`\`
+
+---
+
+## 27. Windowsで.ps1.txtになった場合
+
+\`\`\`text
+open-project-poke.ps1.txt
+\`\`\`
+
+になっている場合は、エクスプローラーで拡張子表示をONにします。
+
+\`\`\`text
+表示
+↓
+ファイル名拡張子
+↓
+チェックON
+\`\`\`
+
+\`.ps1.txt\` を \`.ps1\` に変更します。
+
+---
+
+# Part 7：Obsidian設定
+<div class="infographic" style="padding: 15px; background: #fdf8f5; border: 1px solid #7c3aed; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <rect x="20" y="10" width="100" height="60" rx="8" fill="#7c3aed"/>
+    <text x="70" y="45" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">Obsidian</text>
+    <path d="M130 40 L210 40" stroke="#7c3aed" stroke-width="4"/>
+    <polygon points="205,30 225,40 205,50" fill="#7c3aed"/>
+    <rect x="235" y="10" width="220" height="60" rx="8" fill="#fff" stroke="#e1e4e8" stroke-width="2"/>
+    <text x="345" y="35" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">アプリの設定から</text>
+    <text x="345" y="55" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">画像保存先などを整える</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #5b21b6;">
+    <b>📌 何をする？</b> Obsidianアプリの画面を操作し、画像やメモが正しいフォルダに保存されるよう調整します。
+  </p>
+</div>
+
+## 28. ObsidianはProject_Note全体をVaultとして開く
+
+Mac：
+
+\`\`\`text
+/Users/username/Developer/Project_Note
+\`\`\`
+
+Windows：
+
+\`\`\`text
+C:\Developer\Project_Note
+\`\`\`
+
+\`01_MEMO\` だけをVaultにしないでください。  
+\`01_MEMO\` の中に \`.obsidian\` ができてしまうためです。
+
+---
+
+## 29. 添付ファイル保存先を設定
+
+Obsidianで：
+
+\`\`\`text
+設定
+↓
+ファイルとリンク
+\`\`\`
+
+以下に設定します。
+
+\`\`\`text
+新規添付ファイルの作成場所：
+以下で指定されたフォルダ
+
+添付ファイルフォルダのパス：
+09_ATTACHMENTS
+\`\`\`
+
+フルパスではなく、以下だけでOKです。
+
+\`\`\`text
+09_ATTACHMENTS
+\`\`\`
+
+---
+
+## 30. 09_ATTACHMENTSをGitHubに表示させる
+
+Gitは空フォルダを管理しません。  
+フォルダをGitHubに表示させたい場合は \`.gitkeep\` を入れます。
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+mkdir -p 09_ATTACHMENTS
+touch 09_ATTACHMENTS/.gitkeep
+git add 09_ATTACHMENTS/.gitkeep
+git commit -m "Add attachments folder"
+git push
+\`\`\`
+
+---
+
+## 31. .obsidianはGit管理しない
+
+\`.obsidian\` はObsidianの端末ごとの設定です。MacとWindowsで同期すると衝突しやすいです。
+
+すでにGit管理されている場合：
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git rm -r --cached .obsidian
+git add .gitignore
+git commit -m "Stop tracking Obsidian local settings"
+git push
+\`\`\`
+
+Windows側でも同じ変更を取り込むには：
+
+\`\`\`powershell
+cd "C:\Developer\Project_Note"
+git pull
+\`\`\`
+
+---
+
+## 32. Obsidian設定がリセットされた場合の復元
+
+\`.obsidian\` が初期化されると、以下のようになります。
+
+\`\`\`text
+app.json          2 bytes
+appearance.json   2 bytes
+plugins/ がない
+community-plugins.json がない
+\`\`\`
+
+Git履歴に残っている場合、復元できます。
+
+履歴確認：
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git log --oneline -- .obsidian
+\`\`\`
+
+現在の空設定を退避：
+
+\`\`\`bash
+mv .obsidian ".obsidian_empty_\$(date '+%Y%m%d_%H%M%S')"
+\`\`\`
+
+過去commitから復元：
+
+\`\`\`bash
+git checkout db47853 -- .obsidian
+\`\`\`
+
+確認：
+
+\`\`\`bash
+ls -la .obsidian
+ls -la .obsidian/plugins
+\`\`\`
+
+以下が戻れば成功です。
+
+\`\`\`text
+community-plugins.json
+plugins/
+\`\`\`
+
+今後のバックアップ：
+
+\`\`\`bash
+cp -R ".obsidian" ".obsidian_backup_mac"
+\`\`\`
+
+\`.gitignore\` に以下が必要です。
+
+\`\`\`gitignore
+.obsidian_backup*/
+.obsidian_backup_mac/
+.obsidian_empty_*/
+\`\`\`
+
+---
+
+# Part 8：Antigravity / Codex設定
+<div class="infographic" style="padding: 15px; background: #e8f0fe; border: 1px solid #4285f4; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <rect x="20" y="10" width="100" height="60" rx="8" fill="#1a73e8"/>
+    <text x="70" y="45" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">AIエディタ</text>
+    <path d="M130 40 L210 40" stroke="#4285f4" stroke-width="4"/>
+    <polygon points="205,30 225,40 205,50" fill="#4285f4"/>
+    <rect x="235" y="10" width="220" height="60" rx="8" fill="#fff" stroke="#e1e4e8" stroke-width="2"/>
+    <text x="345" y="35" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">不要なファイルを無視させ</text>
+    <text x="345" y="55" fill="#24292f" font-family="sans-serif" font-weight="bold" text-anchor="middle">動作を軽くする</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #1a73e8;">
+    <b>📌 何をする？</b> AIアプリ（Antigravity等）で開く場所の確認と、検索から不要なファイルを除外する設定（settings.json）を追加します。
+  </p>
+</div>
+
+## 33. Antigravityで開く場所
+
+Mac：
+
+\`\`\`text
+/Users/username/Developer/Project_Note
+\`\`\`
+
+Windows：
+
+\`\`\`text
+C:\Developer\Project_Note
+\`\`\`
+
+---
+
+## 34. Codexで使う場合
+
+Codexで同じProject_Noteを開いた場合も、\`AGENTS.md\` は有効です。
+
+ただし、必ず最初に以下のように指示すると安全です。
+
+\`\`\`text
+AGENTS.md を読んで、このプロジェクトのルールに従ってください。
+まだファイルは変更せず、まず作業方針だけ説明してください。
+\`\`\`
+
+---
+
+## 35. .vscode/settings.jsonで監視除外
+
+AntigravityやVS Code系エディタ向けに、重いフォルダやObsidian設定を監視・検索対象から外します。
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+mkdir -p .vscode
+open -e .vscode/settings.json
+\`\`\`
+
+以下を貼ります。
+
+\`\`\`json
+{
+  "files.watcherExclude": {
+    "**/.obsidian/**": true,
+    "**/09_ATTACHMENTS/**": true,
+    "**/node_modules/**": true,
+    "**/.git/**": true,
+    "**/.cache/**": true,
+    "**/dist/**": true,
+    "**/build/**": true
+  },
+  "search.exclude": {
+    "**/.obsidian": true,
+    "**/09_ATTACHMENTS": true,
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/.cache": true,
+    "**/dist": true,
+    "**/build": true
+  },
+  "files.exclude": {
+    "**/.obsidian": true
+  }
+}
+\`\`\`
+
+反映：
+
+\`\`\`bash
+git add .vscode/settings.json .gitignore
+git commit -m "Add editor exclusion settings"
+git push
+\`\`\`
+
+---
+
+# Part 9：日常運用
+<div class="infographic" style="padding: 15px; background: #f0fdf4; border: 1px solid #22c55e; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <!-- Action 1 -->
+    <rect x="10" y="10" width="130" height="60" rx="8" fill="#22c55e"/>
+    <text x="75" y="35" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">作業開始</text>
+    <text x="75" y="55" fill="#fff" font-family="sans-serif" font-size="12" text-anchor="middle">「開く」ボタン</text>
+    <path d="M150 40 L180 40" stroke="#22c55e" stroke-width="3"/>
+    <polygon points="175,35 185,40 175,45" fill="#22c55e"/>
+    <!-- Action 2 -->
+    <rect x="190" y="10" width="130" height="60" rx="8" fill="#fff" stroke="#22c55e" stroke-width="2"/>
+    <text x="255" y="35" fill="#15803d" font-family="sans-serif" font-weight="bold" text-anchor="middle">AIと共同作業</text>
+    <text x="255" y="55" fill="#15803d" font-family="sans-serif" font-size="12" text-anchor="middle">Antigravity / Obsidian</text>
+    <path d="M330 40 L360 40" stroke="#22c55e" stroke-width="3"/>
+    <polygon points="355,35 365,40 355,45" fill="#22c55e"/>
+    <!-- Action 3 -->
+    <rect x="370" y="10" width="120" height="60" rx="8" fill="#15803d"/>
+    <text x="430" y="35" fill="#fff" font-family="sans-serif" font-weight="bold" text-anchor="middle">作業終了</text>
+    <text x="430" y="55" fill="#fff" font-family="sans-serif" font-size="12" text-anchor="middle">「保存」ボタン</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #15803d;">
+    <b>📌 何をする？</b> 実際の毎日の作業の進め方（ショートカットボタンを押すだけ）を確認します。
+  </p>
+</div>
+
+## 36. Macで作業する場合
+
+\`\`\`text
+1. Project_Noteを開く.command を実行
+2. Antigravity / Obsidianで作業
+3. Project_Noteを保存.command を実行
+4. GitHubを確認
+\`\`\`
+
+手動確認：
+
+\`\`\`bash
+cd "/Users/username/Developer/Project_Note"
+git status
+\`\`\`
+
+理想：
+
+\`\`\`text
+nothing to commit, working tree clean
+\`\`\`
+
+---
+
+## 37. Windowsで作業する場合
+
+\`\`\`text
+1. Project_Noteを開く を実行
+2. Antigravity / Obsidianで作業
+3. Project_Noteを保存 を実行
+4. GitHubを確認
+\`\`\`
+
+手動確認：
+
+\`\`\`powershell
+cd "C:\Developer\Project_Note"
+git status
+\`\`\`
+
+---
+
+## 38. iPhone / iPad運用
+
+まずはGitHub公式アプリで閲覧するのが安全です。
+
+\`\`\`text
+GitHubアプリ
+↓
+Repositories
+↓
+Project_Note または my-project
+↓
+Files
+\`\`\`
+
+Obsidian編集までしたい場合は、Google Drive同期ではなく公式のObsidian Syncを使う方針がおすすめです。
+
+Obsidian Syncを使う場合は、以下の方針にします。
+
+\`\`\`text
+同期する：
+01_MEMO/
+09_ATTACHMENTS/
+
+同期しない：
+.obsidian/
+.git/
+.vscode/
+02_BOOK/
+03_BLOG/
+04_YOUTUBE/
+05_SNS/
+06_AI PROMPT/
+07_AUTOMATION/
+08_MANUAL/
+node_modules/
+dist/
+build/
+.cache/
+\`\`\`
+
+\`.obsidian\` は端末ごとに分ける方が安全です。
+
+---
+
+# Part 10：トラブル対応
+<div class="infographic" style="padding: 15px; background: #fef2f2; border: 1px solid #ef4444; border-radius: 8px; margin: 15px 0;">
+  <svg viewBox="0 0 500 80" width="100%" height="auto">
+    <circle cx="40" cy="40" r="25" fill="#ef4444"/>
+    <text x="40" y="50" fill="#fff" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle">!</text>
+    <rect x="80" y="10" width="380" height="60" rx="8" fill="#fff" stroke="#ef4444" stroke-width="2"/>
+    <text x="270" y="35" fill="#b91c1c" font-family="sans-serif" font-weight="bold" text-anchor="middle">もし「エラー」や「保存できない」と出たら？</text>
+    <text x="270" y="55" fill="#b91c1c" font-family="sans-serif" font-weight="bold" text-anchor="middle">ここを見てターミナルで対処！</text>
+  </svg>
+  <p style="margin: 10px 0 0 0; font-size: 0.9em; color: #b91c1c;">
+    <b>📌 何をする？</b> 何か問題が起きたときの「よくあるエラー」と、ターミナルを使った直し方をまとめました。
+  </p>
+</div>
+
+## 39. git statusの理想状態
+
+\`\`\`text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+\`\`\`
+
+これは同期完了状態です。
+
+---
+
+## 40. Changes to be committedで止まっている
+
+例：
+
+\`\`\`text
+Changes to be committed:
+  modified: .gitignore
+  modified: AGENTS.md
+\`\`\`
+
+意味：
+
+\`\`\`text
+git add済みだがcommitされていない
+\`\`\`
+
+対処：
+
+\`\`\`bash
+git commit -m "Update files"
+git push
+\`\`\`
+
+---
+
+## 41. ahead of origin/main
+
+例：
+
+\`\`\`text
+Your branch is ahead of 'origin/main' by 5 commits.
+\`\`\`
+
+意味：
+
+\`\`\`text
+ローカルではcommit済みだがGitHubへpushされていない
+\`\`\`
+
+対処：
+
+\`\`\`bash
+git push
+\`\`\`
+
+---
+
+## 42. behind origin/main
+
+例：
+
+\`\`\`text
+Your branch is behind 'origin/main'
+\`\`\`
+
+意味：
+
+\`\`\`text
+GitHub側にまだ取り込んでいない変更がある
+\`\`\`
+
+対処：
+
+\`\`\`bash
+git pull
+\`\`\`
+
+または：
+
+\`\`\`bash
+git pull --rebase origin main
+\`\`\`
+
+---
+
+## 43. divergent branches
+
+例：
+
+\`\`\`text
+You have divergent branches and need to specify how to reconcile them.
+\`\`\`
+
+対処：
+
+\`\`\`bash
+git config pull.rebase false
+git pull
+\`\`\`
+
+---
+
+## 44. Obsidian設定がpullを邪魔する
+
+例：
+
+\`\`\`text
+Your local changes to the following files would be overwritten by merge:
+.obsidian/app.json
+.obsidian/workspace.json
+\`\`\`
+
+対処：
+
+\`\`\`bash
+cp -R ".obsidian" ".obsidian_backup_mac"
+git restore .obsidian
+git pull
+\`\`\`
+
+その後、\`.obsidian\` をGit管理から外します。
+
+\`\`\`bash
+git rm -r --cached .obsidian
+git add .gitignore
+git commit -m "Stop tracking Obsidian local settings"
+git push
+\`\`\`
+
+---
+
+## 45. 09_ATTACHMENTSがGitHubに出ない
+
+理由：
+
+\`\`\`text
+空フォルダはGit管理されない
+\`\`\`
+
+対処：
+
+\`\`\`bash
+touch 09_ATTACHMENTS/.gitkeep
+git add 09_ATTACHMENTS/.gitkeep
+git commit -m "Add attachments folder"
+git push
+\`\`\`
+
+---
+
+## 46. remotion-skills / whisper.cpp が出る
+
+例：
+
+\`\`\`text
+modified: 04_YOUTUBE/remotion-skills/whisper.cpp (untracked content)
+\`\`\`
+
+中に別Gitリポジトリがある状態です。
+
+確認：
+
+\`\`\`bash
+find "04_YOUTUBE/remotion-skills" -name ".git" -type d
+\`\`\`
+
+Project_Noteの一部として管理したい場合：
+
+\`\`\`bash
+rm -rf "04_YOUTUBE/remotion-skills/whisper.cpp/.git"
+\`\`\`
+
+外部ライブラリとして使う場合は削除前に確認してください。
+
+---
+
+# まとめ
+
+この手順で作る運用は以下です。
+
+\`\`\`text
+Project_Note本体：
+GitHubでMac/Windows同期
+
+開発：
+Antigravity / Codex
+
+メモ：
+Obsidianで01_MEMOを編集
+
+添付：
+09_ATTACHMENTSへ保存
+
+Obsidian設定：
+.obsidianはGitHub管理しない
+
+AI作業ルール：
+AGENTS.mdで管理
+
+除外ルール：
+.gitignoreで管理
+\`\`\`
+
+毎日の操作はこれだけです。
+
+\`\`\`text
+作業開始：Project_Noteを開く
+作業終了：Project_Noteを保存
+\`\`\`
+
+これで、Google Driveの同期トラブルを避けながら、Mac・Windows・GitHub・Antigravity・Obsidianを安全に共存できます。
+`;
+        
+        const finalMarkdown = markdown
+            .replace(/\[SVG_MAC_TERMINAL\]/g, `<svg class="infographic" style="max-width: 450px; margin: 10px 0;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 70">
+  <rect width="450" height="70" rx="8" fill="#282c34"/>
+  <circle cx="35" cy="35" r="18" fill="#61afef"/>
+  <path d="M26 26 L42 35 L26 44" stroke="#282c34" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="65" y="30" fill="#abb2bf" font-family="sans-serif" font-size="15" font-weight="bold">ターミナル (Mac) で実行</text>
+  <text x="65" y="52" fill="#98c379" font-family="sans-serif" font-size="14">黒い画面に以下のコマンドを貼り付け、Enterキー</text>
+</svg>`)
+            .replace(/\[SVG_WIN_POWERSHELL\]/g, `<svg class="infographic" style="max-width: 450px; margin: 10px 0;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 70">
+  <rect width="450" height="70" rx="8" fill="#282c34"/>
+  <circle cx="35" cy="35" r="18" fill="#c678dd"/>
+  <path d="M26 26 L42 35 L26 44" stroke="#282c34" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="65" y="30" fill="#abb2bf" font-family="sans-serif" font-size="15" font-weight="bold">PowerShell (Windows) で実行</text>
+  <text x="65" y="52" fill="#98c379" font-family="sans-serif" font-size="14">青い画面に以下のコマンドを貼り付け、Enterキー</text>
+</svg>`)
+            .replace(/\[SVG_EDITOR\]/g, `<svg class="infographic" style="max-width: 450px; margin: 10px 0;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 70">
+  <rect width="450" height="70" rx="8" fill="#fafafa" stroke="#e1e4e8" stroke-width="2"/>
+  <circle cx="35" cy="35" r="18" fill="#ea4335"/>
+  <path d="M26 26 L44 26 M26 35 L44 35 M26 44 L38 44" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <text x="65" y="30" fill="#333" font-family="sans-serif" font-size="15" font-weight="bold">テキストエディタに貼り付け</text>
+  <text x="65" y="52" fill="#666" font-family="sans-serif" font-size="14">ファイルを開き、以下の内容をコピーして上書き保存</text>
+</svg>`)
+            .replace(/\[SVG_APP_UI\]/g, `<svg class="infographic" style="max-width: 450px; margin: 10px 0;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 70">
+  <rect width="450" height="70" rx="8" fill="#f0f6fc" stroke="#c9d1d9" stroke-width="2"/>
+  <circle cx="35" cy="35" r="18" fill="#2ea043"/>
+  <path d="M25 35 L32 42 L45 27" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="65" y="30" fill="#24292f" font-family="sans-serif" font-size="15" font-weight="bold">アプリ上の操作</text>
+  <text x="65" y="52" fill="#57606a" font-family="sans-serif" font-size="14">アプリの画面を開いて、以下の通りに設定します</text>
+</svg>`);
+
+        document.getElementById('content').innerHTML = marked.parse(finalMarkdown);
+
+    </script>
+</body>
+</html>
